@@ -14,6 +14,23 @@ pub struct Game {
 }
 
 impl Game {
+    pub fn analytics_run_state(&self) -> macroquad_toolkit::analytics::RunState {
+        use macroquad_toolkit::analytics::RunState;
+        match &self.state {
+            GameState::Menu(_) => RunState::Outside,
+            GameState::Gameplay(game) if game.paused => RunState::Paused,
+            GameState::Gameplay(_) => RunState::Playing { mode: "defense" },
+            GameState::Results(result) => RunState::Finished {
+                outcome: if result.summary.campaign_won {
+                    "won"
+                } else {
+                    "lost"
+                },
+                wave: Some(result.summary.waves_survived),
+            },
+        }
+    }
+
     pub async fn new() -> Self {
         let data = GameData::load();
         let survival_proof_mode = survival_proof_requested();

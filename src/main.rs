@@ -56,10 +56,24 @@ async fn main() {
         return;
     }
 
+    let mut analytics = macroquad_toolkit::analytics::GameAnalytics::start(
+        include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/analytics.json")),
+        env!("CARGO_PKG_VERSION"),
+        true,
+        option_env!("WEBHATCHERY_ANALYTICS_SOURCE"),
+    )
+    .await;
+
     loop {
         clear_background(dark::BACKGROUND);
         game.update();
         game.draw();
+        let run = game.analytics_run_state();
+        analytics.observe_run(run);
+        analytics.update(matches!(
+            run,
+            macroquad_toolkit::analytics::RunState::Playing { .. }
+        ));
         next_frame().await;
     }
 }
