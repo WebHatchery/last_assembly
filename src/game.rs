@@ -89,6 +89,15 @@ impl Game {
                 gameplay.coach.active = false;
                 self.state = GameState::Gameplay(gameplay);
             }
+            "save_failure" | "save_failure_pause" | "save_failure_pause_640x360" => {
+                let mut gameplay = GameplayState::new(&self.data);
+                gameplay.show_intro = false;
+                gameplay.coach.active = false;
+                gameplay.autosave_enabled = false;
+                gameplay.autosave_failed = true;
+                gameplay.paused = scene != "save_failure";
+                self.state = GameState::Gameplay(gameplay);
+            }
             "build_panel" => {
                 let mut gameplay = GameplayState::new(&self.data);
                 gameplay.show_intro = false;

@@ -87,6 +87,7 @@ pub struct GameplayState {
     // Loss tracking
     pub factory_integrity: f32,
     pub autosave_enabled: bool,
+    pub autosave_failed: bool,
     pub survival_proof_active: bool,
     pub defense_replay: DefenseReplay,
 

@@ -649,6 +649,21 @@ impl GameplayState {
             ..Default::default()
         };
         let mut y = self.constants.ui.hud_height + 28.0;
+        if self.autosave_failed {
+            let notification = Notification {
+                message: text().hud.save_failed.clone(),
+                notification_type: NotificationType::Warning,
+                time_remaining: 1.0,
+                total_duration: 1.0,
+            };
+            draw_notification(
+                &notification,
+                super::ui::EDGE_RAIL_MARGIN + super::ui::EDGE_RAIL_W + 14.0,
+                y,
+                &config,
+            );
+            y += config.row_height + config.spacing;
+        }
         for note in &self.notifications {
             let notification = Notification {
                 message: note.text.clone(),

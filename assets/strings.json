@@ -62,11 +62,14 @@
     "resume": "Resume",
     "settings": "Settings",
     "abandon": "Abandon Run (see report)",
-    "quit": "Quit to Desktop"
+    "quit": "Quit to Desktop",
+    "retry_save": "Retry Save",
+    "save_failed_detail": "Save failed. Previous save, if any, is intact."
   },
 
   "hud": {
     "survival": "SURVIVAL",
+    "save_failed": "Save failed — pause to retry",
     "pop": "POP",
     "pop_value": "{count}/{max}",
     "food": "FOOD",

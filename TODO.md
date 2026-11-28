@@ -4,9 +4,12 @@ Reviewed 2026-11-16 against the current source and project plans. Agent-only wor
 ordered by priority: P1 fixes/reliability, then P2 improvements. Verification uses
 local builds and agent-driven input; investigation items are not confirmed bugs.
 
-- [ ] **P1 — Surface autosave failure.** `src/state/gameplay/persistence.rs::autosave` discards the
-  save result. Keep a retryable failure indicator and preserve the last durable run; extend the
-  Settings error handling already implemented instead of duplicating it.
+- [ ] **P1 — Exercise autosave failure and retry.** Inject a real storage failure during a run,
+  check the last durable save survives, then restore storage and verify Retry Save clears the warning
+  and persists the current run. Repeat in the browser with pointer and touch input.
+
+- [ ] **P1 — Preserve save recovery at run end.** Carry an unresolved autosave failure into the
+  result/exit flow so the player can retry or make an informed decision before leaving the run.
 
 - [ ] **P1 — Validate loaded factory content before play.** Add semantic checks around
   `src/data/mod.rs::GameData::load` for map routes, pads, sectors, enemies, tower/upgrades, unlock

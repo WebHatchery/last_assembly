@@ -129,11 +129,14 @@ pub struct PauseStrings {
     pub settings: String,
     pub abandon: String,
     pub quit: String,
+    pub retry_save: String,
+    pub save_failed_detail: String,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct HudStrings {
     pub survival: String,
+    pub save_failed: String,
     pub pop: String,
     /// `{count}`, `{max}`.
     pub pop_value: String,

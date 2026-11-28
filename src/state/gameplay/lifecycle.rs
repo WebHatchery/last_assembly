@@ -143,6 +143,7 @@ impl GameplayState {
 
             factory_integrity: 100.0,
             autosave_enabled,
+            autosave_failed: false,
             survival_proof_active: false,
             defense_replay: DefenseReplay::KineticLine,
 

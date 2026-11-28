@@ -245,20 +245,32 @@ impl GameplayState {
         draw_rectangle(0.0, 0.0, sw, sh, Color::new(0.0, 0.0, 0.0, 0.64));
 
         let pw = 320.0_f32.min(sw - 40.0);
-        let ph = 300.0_f32.min(sh - 40.0);
+        let ph = if self.autosave_failed {
+            360.0_f32
+        } else {
+            300.0_f32
+        }
+        .min(sh - 24.0);
         let px = (sw - pw) * 0.5;
         let py = (sh - ph) * 0.5;
         let surface = macroquad_toolkit::ui::SurfaceStyle::new(Color::new(0.04, 0.06, 0.07, 0.98))
             .with_border(1.6, Color::new(0.24, 0.58, 0.62, 0.9));
         macroquad_toolkit::ui::draw_surface(Rect::new(px, py, pw, ph), &surface);
         let t = &text().pause;
-        centered(&t.title, px + pw * 0.5, py + 44.0, 26.0, dark::ACCENT);
+        let compact = sh < 520.0;
+        centered(
+            &t.title,
+            px + pw * 0.5,
+            py + if compact { 31.0 } else { 44.0 },
+            if compact { 20.0 } else { 26.0 },
+            dark::ACCENT,
+        );
 
         let bw = pw - 48.0;
-        let bh = 40.0;
+        let bh = if compact { 32.0 } else { 40.0 };
         let bx = px + 24.0;
-        let gap = 12.0;
-        let mut y = py + 74.0;
+        let gap = if compact { 7.0 } else { 12.0 };
+        let mut y = py + if compact { 50.0 } else { 74.0 };
 
         if button(bx, y, bw, bh, &t.resume) {
             self.paused = false;
@@ -268,12 +280,27 @@ impl GameplayState {
             self.show_settings = true;
         }
         y += bh + gap;
+        if self.autosave_failed {
+            if button(bx, y, bw, bh, &t.retry_save) {
+                self.retry_save();
+            }
+            y += bh + gap;
+        }
         if button(bx, y, bw, bh, &t.abandon) {
             self.end_campaign_requested = true;
         }
         y += bh + gap;
         if button(bx, y, bw, bh, &t.quit) {
             crate::state::menu::request_exit();
+        }
+        if self.autosave_failed {
+            centered(
+                &t.save_failed_detail,
+                px + pw * 0.5,
+                py + ph - 12.0,
+                if compact { 11.0 } else { 13.0 },
+                dark::WARNING,
+            );
         }
     }
 

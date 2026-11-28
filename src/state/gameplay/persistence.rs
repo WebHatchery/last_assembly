@@ -257,10 +257,20 @@ impl GameplayState {
         }
     }
 
-    pub(super) fn autosave(&self) {
+    pub(super) fn autosave(&mut self) {
         if !self.autosave_enabled {
             return;
         }
-        let _ = self.build_save_data().save();
+        self.retry_save();
+    }
+
+    pub(super) fn retry_save(&mut self) {
+        match self.build_save_data().save() {
+            Ok(()) => self.autosave_failed = false,
+            Err(error) => {
+                eprintln!("Campaign save failed: {error}");
+                self.autosave_failed = true;
+            }
+        }
     }
 }
