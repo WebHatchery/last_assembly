@@ -2,6 +2,22 @@ use super::*;
 use std::collections::HashSet;
 
 #[test]
+fn enemy_validation_rejects_invalid_content_with_source() {
+    let mut enemies = loader::load_enemy_defs().expect("embedded enemies should be valid");
+    let original = enemies[0].clone();
+    enemies[0].speed = 0.0;
+    assert!(validation::validate_enemies(&enemies)
+        .unwrap_err()
+        .contains("assets/enemies.json: enemy"));
+    enemies[0] = original.clone();
+    enemies.push(original);
+    assert!(validation::validate_enemies(&enemies)
+        .unwrap_err()
+        .contains("duplicate enemy id"));
+    assert!(validation::validate_enemies(&[]).is_err());
+}
+
+#[test]
 fn embedded_game_data_loads_required_content() {
     let data = GameData::load();
 

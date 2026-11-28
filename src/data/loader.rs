@@ -1,12 +1,7 @@
 //! JSON data loading utilities.
 //!
-//! Two different failure policies are deliberate, not an oversight: constants
-//! and the map definition `expect()` because the game genuinely cannot run
-//! without them (no map, no core loop; missing constants, no tuning at all —
-//! both are build-time authoring errors baked into the binary via
-//! `include_str!`). Towers/enemies/sectors/upgrades/unlocks degrade to an
-//! empty default with an `eprintln!` instead — losing one optional content
-//! set is a diminished game, not an unplayable one.
+//! Content is embedded at build time. Enemy definitions are checked before
+//! gameplay; the remaining content families still need equivalent checks.
 
 use super::{EnemyDef, GameConstants, MapDef, SectorData, TowerDef, UnlocksDef, UpgradeDef};
 use macroquad_toolkit::data_loader::load_embedded_json_labeled;
@@ -34,14 +29,11 @@ pub fn load_tower_defs() -> Vec<TowerDef> {
     }
 }
 
-pub fn load_enemy_defs() -> Vec<EnemyDef> {
-    match load_embedded_json_labeled("assets/enemies.json", ENEMIES_JSON) {
-        Ok(data) => data,
-        Err(e) => {
-            eprintln!("Failed to load enemies.json: {e}");
-            Vec::new()
-        }
-    }
+pub fn load_enemy_defs() -> Result<Vec<EnemyDef>, String> {
+    let data: Vec<EnemyDef> = load_embedded_json_labeled("assets/enemies.json", ENEMIES_JSON)
+        .map_err(|error| format!("assets/enemies.json: {error}"))?;
+    super::validation::validate_enemies(&data)?;
+    Ok(data)
 }
 
 pub fn load_sector_defs() -> Vec<SectorData> {

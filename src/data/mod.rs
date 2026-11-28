@@ -2,6 +2,7 @@
 
 pub mod loader;
 pub mod strings;
+mod validation;
 
 use macroquad::prelude::Color;
 use serde::{Deserialize, Serialize};
@@ -21,7 +22,7 @@ impl GameData {
     pub fn load() -> Self {
         let constants = loader::load_constants();
         let tower_defs = loader::load_tower_defs();
-        let enemy_defs = loader::load_enemy_defs();
+        let enemy_defs = loader::load_enemy_defs().expect("Invalid enemy content");
         let sector_defs = loader::load_sector_defs();
         let upgrade_defs = loader::load_upgrade_defs();
         let unlocks = loader::load_unlocks();

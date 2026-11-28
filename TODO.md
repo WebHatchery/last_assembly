@@ -12,9 +12,9 @@ local builds and agent-driven input; investigation items are not confirmed bugs.
   result/exit flow so the player can retry or make an informed decision before leaving the run.
 
 - [ ] **P1 — Validate loaded factory content before play.** Add semantic checks around
-  `src/data/mod.rs::GameData::load` for map routes, pads, sectors, enemies, tower/upgrades, unlock
-  references, and nonnegative balance ranges. Return source-labelled errors rather than deferring
-  checks to test-only code.
+  `src/data/mod.rs::GameData::load` for map routes, pads, sectors, tower/upgrades, unlock
+  references, and nonnegative balance ranges. Propagate source-labelled load errors through startup
+  instead of panicking; enemy definitions now have runtime semantic checks.
 
 - [ ] **P1 — Isolate gameplay randomness from particles.** Separate combat, scavenging, and
   sector-damage RNG from cosmetic draws; save/resume must not alter future outcomes merely because
@@ -23,6 +23,11 @@ local builds and agent-driven input; investigation items are not confirmed bugs.
 - [ ] **P1 — Finish UI intent ownership.** Have gameplay panels, menu/results, overlays, and
   Settings return actions to one dispatcher instead of mutating state or saving during drawing;
   preserve current modal input guards.
+
+- [ ] **P2 — Resolve the headless gameplay test failures.** `..\rust_management\cargo.ps1 test`
+  currently fails nine gameplay tests because `GameplayState::new` calls Macroquad's `screen_width`
+  without an initialized graphics context. Align retained tests with the prototype testing policy
+  and verify the full suite.
 
 - [ ] **P2 — Add two authored route layouts.** Extend the map data and selection flow with distinct
   paths/powered-pad decisions, then add start-under-assault and multi-beacon variants with clear
@@ -37,6 +42,5 @@ local builds and agent-driven input; investigation items are not confirmed bugs.
   externalize depth/directive tuning and remaining fallback labels.
 
 - [ ] **P2 — Verify factory controls with agent input.** Exercise build/cancel, systems, beacon,
-  workforce, specialization, vault, pause, and results at 1280x720 and 640x360, plus portrait
-  recovery. Check pan/pinch, resize picking, save failure, and overlay ownership in a local browser
-  build.
+  workforce, specialization, vault, pause, and results at 1920x1080. Check pan/pinch, picking,
+  save failure, and overlay ownership in a local browser build.
