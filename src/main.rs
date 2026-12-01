@@ -23,8 +23,8 @@ fn window_conf() -> Conf {
     // capture harness can pick a deterministic framebuffer size.
     Conf {
         window_title: "Last Assembly".to_owned(),
-        window_width: capture::env_i32("LAST_ASSEMBLY_WINDOW_WIDTH", 1280),
-        window_height: capture::env_i32("LAST_ASSEMBLY_WINDOW_HEIGHT", 720),
+        window_width: capture::env_i32("LAST_ASSEMBLY_WINDOW_WIDTH", 1920),
+        window_height: capture::env_i32("LAST_ASSEMBLY_WINDOW_HEIGHT", 1080),
         window_resizable: true,
         sample_count: 0,
         high_dpi: false,
