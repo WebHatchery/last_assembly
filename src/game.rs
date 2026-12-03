@@ -18,7 +18,7 @@ impl Game {
         use macroquad_toolkit::analytics::RunState;
         match &self.state {
             GameState::Menu(_) => RunState::Outside,
-            GameState::Gameplay(game) if game.paused => RunState::Paused,
+            GameState::Gameplay(_) if macroquad_toolkit::menu::is_open() => RunState::Paused,
             GameState::Gameplay(_) => RunState::Playing { mode: "defense" },
             GameState::Results(result) => RunState::Finished {
                 outcome: if result.summary.campaign_won {
@@ -50,6 +50,7 @@ impl Game {
     }
 
     pub fn update(&mut self) {
+        macroquad_toolkit::menu::set_in_game(matches!(self.state, GameState::Gameplay(_)));
         let transition = match &mut self.state {
             GameState::Menu(s) => s.update(),
             GameState::Gameplay(s) => {
@@ -95,7 +96,9 @@ impl Game {
                 gameplay.coach.active = false;
                 gameplay.autosave_enabled = false;
                 gameplay.autosave_failed = true;
-                gameplay.paused = scene != "save_failure";
+                if scene != "save_failure" {
+                    macroquad_toolkit::menu::open();
+                }
                 self.state = GameState::Gameplay(gameplay);
             }
             "build_panel" => {
@@ -228,16 +231,18 @@ impl Game {
                 let mut gameplay = GameplayState::new(&self.data);
                 gameplay.show_intro = false;
                 gameplay.coach.active = false;
-                gameplay.paused = true;
+                macroquad_toolkit::menu::open();
                 self.state = GameState::Gameplay(gameplay);
+            }
+            "shared_settings" => {
+                self.state = GameState::Menu(MenuState::new());
+                macroquad_toolkit::menu::open_settings();
             }
             "settings" => {
                 let mut gameplay = GameplayState::new(&self.data);
                 gameplay.show_intro = false;
                 gameplay.coach.active = false;
-                gameplay.paused = true;
                 gameplay.show_settings = true;
-                gameplay.settings.fullscreen_active = false;
                 self.state = GameState::Gameplay(gameplay);
             }
             // The coach only arms itself for players who have not seen the
@@ -278,6 +283,26 @@ impl Game {
                 gameplay.population.count = gameplay.shelter_capacity() + 4;
                 gameplay.show_workforce = true;
                 self.state = GameState::Gameplay(gameplay);
+            }
+            _ => {}
+        }
+    }
+
+    /// React to the shared Escape menu.
+    pub fn handle_menu(&mut self, event: macroquad_toolkit::menu::MenuEvent) {
+        use macroquad_toolkit::menu::MenuEvent;
+        match (event, &mut self.state) {
+            (MenuEvent::ExitToMenu, GameState::Gameplay(game)) => {
+                // Keep the run so Continue picks it up again.
+                game.retry_save();
+                self.transition(StateTransition::ToMenu);
+            }
+            (MenuEvent::ExitToMenu, _) => self.transition(StateTransition::ToMenu),
+            (MenuEvent::Action("options"), GameState::Menu(menu)) => menu.open_options(),
+            (MenuEvent::Action("options"), GameState::Gameplay(game)) => game.show_settings = true,
+            (MenuEvent::Action("save"), GameState::Gameplay(game)) => game.retry_save(),
+            (MenuEvent::Action("abandon"), GameState::Gameplay(game)) => {
+                game.end_campaign_requested = true;
             }
             _ => {}
         }

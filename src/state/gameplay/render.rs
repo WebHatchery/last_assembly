@@ -49,17 +49,13 @@ impl GameplayState {
             return;
         }
 
-        // Pause menu is a modal too: skip the interactive build UI behind it.
-        if self.paused {
-            self.draw_pause_menu();
+        // The options sheet is a modal too: skip the interactive build UI.
+        if self.show_settings {
+            self.draw_options();
             return;
         }
 
         self.draw_edge_controls();
-        if self.paused {
-            self.draw_pause_menu();
-            return;
-        }
 
         if self.show_build_panel {
             self.draw_build_panel(data);

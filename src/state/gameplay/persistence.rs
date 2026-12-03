@@ -264,7 +264,7 @@ impl GameplayState {
         self.retry_save();
     }
 
-    pub(super) fn retry_save(&mut self) {
+    pub(crate) fn retry_save(&mut self) {
         match self.build_save_data().save() {
             Ok(()) => self.autosave_failed = false,
             Err(error) => {

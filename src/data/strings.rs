@@ -88,6 +88,8 @@ pub struct MenuStrings {
     pub new_detail: String,
     pub settings_label: String,
     pub settings_detail: String,
+    pub options_label: String,
+    pub options_detail: String,
     pub exit_label: String,
     pub exit_detail: String,
 }
@@ -124,13 +126,9 @@ pub struct CoachStep {
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct PauseStrings {
-    pub title: String,
-    pub resume: String,
-    pub settings: String,
+    pub options: String,
+    pub save: String,
     pub abandon: String,
-    pub quit: String,
-    pub retry_save: String,
-    pub save_failed_detail: String,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -711,11 +709,8 @@ pub struct SettingsStrings {
     pub title: String,
     pub autosave: String,
     pub fast_start: String,
-    pub master_volume: String,
-    pub sfx_volume: String,
     pub tutorial_replay: String,
     pub tutorial_will_show: String,
-    pub fullscreen: String,
     pub save_error: String,
     pub close: String,
 }

@@ -40,7 +40,6 @@ pub struct GameplayState {
     pub population: Population,
     pub resources: Resources,
     pub current_wave: u32,
-    pub paused: bool,
 
     pub towers: Vec<Tower>,
     pub tower_stats: Vec<TowerUiStats>,

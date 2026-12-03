@@ -36,7 +36,7 @@ impl GameplayState {
         }
 
         self.handle_input();
-        if self.paused {
+        if self.show_settings {
             return None;
         }
 
@@ -122,17 +122,21 @@ impl GameplayState {
     }
 
     fn handle_input(&mut self) {
-        if is_key_pressed(KeyCode::Escape) {
+        // Escape closes the game's own sheet first; with nothing to close it
+        // reaches the shared menu.
+        let escape_target = self.show_workforce
+            || self.show_settings
+            || self.placing_tower.is_some()
+            || self.any_dock_panel_open();
+        if escape_target && macroquad_toolkit::menu::take_escape() {
             if self.show_workforce {
                 self.show_workforce = false;
             } else if self.show_settings {
-                self.show_settings = false;
+                self.close_options();
             } else if self.placing_tower.is_some() {
                 self.placing_tower = None;
-            } else if self.any_dock_panel_open() {
-                self.close_dock_panels();
             } else {
-                self.paused = !self.paused;
+                self.close_dock_panels();
             }
         }
 

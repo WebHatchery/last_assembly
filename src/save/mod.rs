@@ -1,27 +1,21 @@
 //! Save/load persistence for campaign progress.
 
 use macroquad_toolkit::persistence::SaveRoot;
-use macroquad_toolkit::settings::GameSettings;
 use serde::{Deserialize, Serialize};
-use std::sync::atomic::{AtomicBool, Ordering};
 
 const GAME_NAME: &str = "last_assembly";
 const SAVE_FILE: &str = "save.json";
 const SETTINGS_FILE: &str = "settings.json";
-static FULLSCREEN_ACTIVE: AtomicBool = AtomicBool::new(false);
 
-/// Persistent player settings + first-run state, stored separately from the
-/// campaign save so they survive across runs. Volume/display fields live on
-/// the shared [`GameSettings`]; the rest are genuinely game-specific.
+/// Game-specific options + first-run state, stored separately from the
+/// campaign save so they survive across runs. Volume and display live on the
+/// shared toolkit settings page.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Settings {
     pub tutorial_seen: bool,
-    pub game: GameSettings,
     pub default_fast_speed: bool,
     pub autosave: bool,
-    #[serde(skip)]
-    pub fullscreen_active: bool,
     #[serde(skip)]
     pub save_failed: bool,
 }
@@ -30,14 +24,8 @@ impl Default for Settings {
     fn default() -> Self {
         Self {
             tutorial_seen: false,
-            game: GameSettings {
-                master_volume: 0.8,
-                sfx_volume: 0.8,
-                ..GameSettings::default()
-            },
             default_fast_speed: false,
             autosave: true,
-            fullscreen_active: false,
             save_failed: false,
         }
     }
@@ -45,29 +33,13 @@ impl Default for Settings {
 
 impl Settings {
     pub fn load() -> Self {
-        let mut settings: Self = save_root()
+        save_root()
             .and_then(|root| root.load_json(SETTINGS_FILE))
-            .unwrap_or_default();
-        #[cfg(target_arch = "wasm32")]
-        {
-            settings.fullscreen_active = FULLSCREEN_ACTIVE.load(Ordering::Relaxed);
-        }
-        #[cfg(not(target_arch = "wasm32"))]
-        {
-            settings.fullscreen_active = settings.game.fullscreen;
-        }
-        FULLSCREEN_ACTIVE.store(settings.fullscreen_active, Ordering::Relaxed);
-        settings
+            .unwrap_or_default()
     }
 
     pub fn save(&self) -> Result<(), String> {
         save_root()?.save_json(SETTINGS_FILE, self)
-    }
-
-    pub fn set_fullscreen_active(&mut self, active: bool) {
-        self.fullscreen_active = active;
-        self.game.fullscreen = active;
-        FULLSCREEN_ACTIVE.store(active, Ordering::Relaxed);
     }
 }
 

@@ -357,7 +357,7 @@ impl GameplayState {
             && !self.show_workforce
             && self.salvage_report.is_none()
             && self.pending_depth_directive.is_none()
-            && !self.paused;
+            && !self.show_settings;
         let state = if !interactive || matches!(advice.suggested_action.target, AdviceTarget::None)
         {
             ConsoleButtonState::Disabled
@@ -560,7 +560,7 @@ impl GameplayState {
             dark::WARNING,
         ) {
             self.close_dock_panels();
-            self.paused = true;
+            macroquad_toolkit::menu::open();
         }
         if ui::draw_edge_button(
             self.camera_control_rect(0),

@@ -99,7 +99,6 @@ impl GameplayState {
                 water: data.constants.starting.water_supply,
             },
             current_wave: 0,
-            paused: false,
 
             towers: Vec::new(),
             tower_stats: Vec::new(),

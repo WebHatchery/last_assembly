@@ -34,11 +34,8 @@ fn window_conf() -> Conf {
 
 #[macroquad::main(window_conf)]
 async fn main() {
+    install_menu();
     let mut game = Game::new().await;
-    #[cfg(not(target_arch = "wasm32"))]
-    if !capture::capture_requested("LAST_ASSEMBLY") {
-        macroquad::window::set_fullscreen(save::Settings::load().game.fullscreen);
-    }
 
     // Screenshot harness: when LAST_ASSEMBLY_CAPTURE_PATH is set, seed a scene,
     // render deterministic frames, write a PNG, and exit. See
@@ -46,12 +43,7 @@ async fn main() {
     if let Some(configs) = capture::CaptureConfig::all_from_env("LAST_ASSEMBLY") {
         for config in configs {
             game.begin_capture_scene(&config.scene);
-            capture::run_capture_once(&config, |_dt| {
-                clear_background(dark::BACKGROUND);
-                game.update();
-                game.draw();
-            })
-            .await;
+            capture::run_capture_once(&config, |_dt| frame(&mut game)).await;
         }
         return;
     }
@@ -65,9 +57,7 @@ async fn main() {
     .await;
 
     loop {
-        clear_background(dark::BACKGROUND);
-        game.update();
-        game.draw();
+        frame(&mut game);
         let run = game.analytics_run_state();
         analytics.observe_run(run);
         analytics.update(matches!(
@@ -75,5 +65,52 @@ async fn main() {
             macroquad_toolkit::analytics::RunState::Playing { .. }
         ));
         next_frame().await;
+    }
+}
+
+/// Shared settings page and Escape menu. Volume rows show even though the
+/// game has no audio yet, so every game offers the same page.
+fn install_menu() {
+    use macroquad_toolkit::menu::{self, PauseAction};
+    let defaults = macroquad_toolkit::settings::GameSettings {
+        master_volume: 0.8,
+        sfx_volume: 0.8,
+        ..Default::default()
+    };
+    let features = macroquad_toolkit::settings::SettingsFeatures {
+        fullscreen: true,
+        ..Default::default()
+    };
+    menu::install_with_defaults("last_assembly", features, defaults);
+    if capture::capture_requested("LAST_ASSEMBLY") {
+        set_fullscreen(false);
+    }
+    let strings = data::strings::text();
+    menu::set_menu_actions(&[PauseAction {
+        id: "options",
+        label: &strings.pause.options,
+    }]);
+    menu::set_pause_actions(&[
+        PauseAction {
+            id: "save",
+            label: &strings.pause.save,
+        },
+        PauseAction {
+            id: "abandon",
+            label: &strings.pause.abandon,
+        },
+    ]);
+}
+
+/// One frame of the game under the shared menu.
+fn frame(game: &mut Game) {
+    if macroquad_toolkit::menu::begin_frame() {
+        clear_background(dark::BACKGROUND);
+        game.update();
+        game.draw();
+        macroquad_toolkit::menu::end_frame();
+    }
+    while let Some(event) = macroquad_toolkit::menu::take_event() {
+        game.handle_menu(event);
     }
 }

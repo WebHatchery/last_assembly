@@ -1,8 +1,8 @@
-//! Shared modal settings overlay.
+//! Game options overlay (autosave, starting speed, tutorial). Volume and
+//! display are on the shared toolkit settings page.
 
 use crate::data::strings::text;
 use macroquad::prelude::*;
-use macroquad::window::set_fullscreen;
 use macroquad_toolkit::colors::dark;
 use macroquad_toolkit::ui::draw_ui_text;
 
@@ -13,7 +13,7 @@ pub enum SettingsAction {
     Close,
 }
 
-/// Modal settings overlay, reused by the main menu and the in-game pause menu.
+/// Modal options overlay, reused by the title screen and in game.
 /// Mutates and persists `settings` in place; returns `Close` when the player
 /// dismisses it.
 pub fn draw_settings_overlay(settings: &mut crate::save::Settings) -> SettingsAction {
@@ -22,7 +22,7 @@ pub fn draw_settings_overlay(settings: &mut crate::save::Settings) -> SettingsAc
     draw_rectangle(0.0, 0.0, sw, sh, Color::new(0.0, 0.0, 0.0, 0.7));
 
     let pw = 480.0_f32.min(sw - 40.0);
-    let ph = 430.0_f32.min(sh - 16.0);
+    let ph = 300.0_f32.min(sh - 16.0);
     let px = (sw - pw) * 0.5;
     let py = (sh - ph) * 0.5;
     let surface = macroquad_toolkit::ui::SurfaceStyle::new(Color::new(0.04, 0.06, 0.07, 0.98))
@@ -56,26 +56,6 @@ pub fn draw_settings_overlay(settings: &mut crate::save::Settings) -> SettingsAc
         changed = true;
     }
     y += row_h + gap;
-    if macroquad_toolkit::ui::slider_row(
-        Rect::new(row_x, y, row_w, row_h),
-        &t.master_volume,
-        &mut settings.game.master_volume,
-        0.0,
-        1.0,
-    ) {
-        changed = true;
-    }
-    y += row_h + gap;
-    if macroquad_toolkit::ui::slider_row(
-        Rect::new(row_x, y, row_w, row_h),
-        &t.sfx_volume,
-        &mut settings.game.sfx_volume,
-        0.0,
-        1.0,
-    ) {
-        changed = true;
-    }
-    y += row_h + gap;
     let tut_label = if settings.tutorial_seen {
         &t.tutorial_replay
     } else {
@@ -83,17 +63,6 @@ pub fn draw_settings_overlay(settings: &mut crate::save::Settings) -> SettingsAc
     };
     if macroquad_toolkit::ui::button(row_x, y, row_w, row_h, tut_label) && settings.tutorial_seen {
         settings.tutorial_seen = false;
-        changed = true;
-    }
-    y += row_h + gap;
-    let mut fullscreen_active = settings.fullscreen_active;
-    if macroquad_toolkit::ui::toggle_row(
-        Rect::new(row_x, y, row_w, row_h),
-        &t.fullscreen,
-        &mut fullscreen_active,
-    ) {
-        settings.set_fullscreen_active(fullscreen_active);
-        set_fullscreen(fullscreen_active);
         changed = true;
     }
 

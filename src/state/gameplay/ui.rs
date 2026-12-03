@@ -143,7 +143,6 @@ impl GameplayState {
             || self.show_settings
             || self.salvage_report.is_some()
             || self.pending_depth_directive.is_some()
-            || self.paused
             || self.hud_detail.is_some()
         {
             return true;
