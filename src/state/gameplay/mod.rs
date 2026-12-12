@@ -118,7 +118,6 @@ pub struct GameplayState {
     pub vault_takeover: VaultTakeover,
 
     pub coach: Coach,
-    pub show_settings: bool,
     pub settings: Settings,
     pub show_intro: bool,
     pub show_workforce: bool,

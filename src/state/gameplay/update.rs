@@ -36,9 +36,6 @@ impl GameplayState {
         }
 
         self.handle_input();
-        if self.show_settings {
-            return None;
-        }
 
         let dt = get_frame_time() * self.time_scale;
         self.validate_selection();
@@ -122,17 +119,13 @@ impl GameplayState {
     }
 
     fn handle_input(&mut self) {
-        // Escape closes the game's own sheet first; with nothing to close it
-        // reaches the shared menu.
-        let escape_target = self.show_workforce
-            || self.show_settings
-            || self.placing_tower.is_some()
-            || self.any_dock_panel_open();
+        // Close the game's own panels first; with none open, Escape reaches the
+        // shared menu.
+        let escape_target =
+            self.show_workforce || self.placing_tower.is_some() || self.any_dock_panel_open();
         if escape_target && macroquad_toolkit::menu::take_escape() {
             if self.show_workforce {
                 self.show_workforce = false;
-            } else if self.show_settings {
-                self.close_options();
             } else if self.placing_tower.is_some() {
                 self.placing_tower = None;
             } else {

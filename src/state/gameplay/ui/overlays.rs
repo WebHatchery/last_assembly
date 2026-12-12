@@ -223,21 +223,6 @@ impl GameplayState {
         }
     }
 
-    /// Game options sheet (autosave, starting speed, tutorial), opened from
-    /// the Gameplay tab in Settings.
-    pub fn draw_options(&mut self) {
-        if ui::draw_settings_overlay(&mut self.settings) == ui::SettingsAction::Close {
-            self.close_options();
-        }
-    }
-
-    /// Close the options sheet and apply what changed to this run.
-    pub(crate) fn close_options(&mut self) {
-        self.show_settings = false;
-        macroquad_toolkit::menu::return_to_settings();
-        self.autosave_enabled = self.settings.autosave;
-    }
-
     /// Advance the onboarding coach as each step is actually performed.
     pub(crate) fn update_coach(&mut self) {
         if !self.coach.active {
@@ -267,11 +252,18 @@ impl GameplayState {
 
     pub(crate) fn finish_coach(&mut self) {
         self.coach.active = false;
-        let mut settings = crate::save::Settings::load();
-        if !settings.tutorial_seen {
-            settings.tutorial_seen = true;
+        if !self.settings.tutorial_seen {
             self.settings.tutorial_seen = true;
-            let _ = settings.save();
+            self.settings.save_failed = match self.settings.save() {
+                Ok(()) => false,
+                Err(error) => {
+                    eprintln!("Could not save tutorial completion: {error}");
+                    true
+                }
+            };
+            macroquad_toolkit::menu::set_settings_extension(crate::ui::settings_extension(
+                &self.settings,
+            ));
         }
     }
 

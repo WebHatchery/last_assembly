@@ -49,12 +49,6 @@ impl GameplayState {
             return;
         }
 
-        // The options sheet is a modal too: skip the interactive build UI.
-        if self.show_settings {
-            self.draw_options();
-            return;
-        }
-
         self.draw_edge_controls();
 
         if self.show_build_panel {

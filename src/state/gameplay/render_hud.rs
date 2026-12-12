@@ -356,8 +356,7 @@ impl GameplayState {
         let interactive = !self.show_intro
             && !self.show_workforce
             && self.salvage_report.is_none()
-            && self.pending_depth_directive.is_none()
-            && !self.show_settings;
+            && self.pending_depth_directive.is_none();
         let state = if !interactive || matches!(advice.suggested_action.target, AdviceTarget::None)
         {
             ConsoleButtonState::Disabled

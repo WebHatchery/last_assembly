@@ -124,7 +124,6 @@ pub struct CoachStep {
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct PauseStrings {
-    pub options: String,
     pub save: String,
     pub abandon: String,
 }
@@ -706,11 +705,15 @@ pub struct MapStrings {
 pub struct SettingsStrings {
     pub title: String,
     pub autosave: String,
+    pub autosave_off: String,
+    pub autosave_on: String,
     pub fast_start: String,
+    pub fast_start_normal: String,
+    pub fast_start_fast: String,
+    pub tutorial_label: String,
+    pub tutorial_skip: String,
     pub tutorial_replay: String,
-    pub tutorial_will_show: String,
     pub save_error: String,
-    pub close: String,
 }
 
 #[cfg(test)]

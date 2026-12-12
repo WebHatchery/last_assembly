@@ -128,7 +128,7 @@ impl GameplayState {
         }
 
         // Buttons behind a modal (salvage report) must not register clicks.
-        let interactive = self.salvage_report.is_none() && !self.show_settings;
+        let interactive = self.salvage_report.is_none();
 
         let btn_y = rect.y + rect.h - 58.0;
         if !self.beacon_active {

@@ -1,87 +1,48 @@
-//! Game options overlay (autosave, starting speed, tutorial). Volume and
-//! display are on the shared toolkit settings page.
-
+//! Describes game-owned choices for the shared full-window Settings page.
 use crate::data::strings::text;
-use macroquad::prelude::*;
-use macroquad_toolkit::colors::dark;
-use macroquad_toolkit::ui::draw_ui_text;
+use crate::save::Settings;
+use macroquad_toolkit::settings::{SettingsChoice, SettingsExtension, SettingsSection};
 
-/// Result of a settings-overlay frame.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum SettingsAction {
-    None,
-    Close,
-}
+const AUTOSAVE: &str = "autosave";
+const START_FAST: &str = "start_fast";
+const TUTORIAL_NEXT_RUN: &str = "tutorial_next_run";
 
-/// Modal options overlay, reused by the title screen and in game.
-/// Mutates and persists `settings` in place; returns `Close` when the player
-/// dismisses it.
-pub fn draw_settings_overlay(settings: &mut crate::save::Settings) -> SettingsAction {
-    let sw = screen_width();
-    let sh = screen_height();
-    draw_rectangle(0.0, 0.0, sw, sh, Color::new(0.0, 0.0, 0.0, 0.7));
-
-    let pw = 480.0_f32.min(sw - 40.0);
-    let ph = 300.0_f32.min(sh - 16.0);
-    let px = (sw - pw) * 0.5;
-    let py = (sh - ph) * 0.5;
-    let surface = macroquad_toolkit::ui::SurfaceStyle::new(Color::new(0.04, 0.06, 0.07, 0.98))
-        .with_border(1.6, Color::new(0.24, 0.58, 0.62, 0.9));
-    macroquad_toolkit::ui::draw_surface(Rect::new(px, py, pw, ph), &surface);
-
+/// Add Last Assembly's run preferences to the shared, full-window editor.
+pub fn settings_extension(settings: &Settings) -> SettingsExtension {
     let t = &text().settings;
-    draw_ui_text(&t.title, px + 24.0, py + 42.0, 26.0, dark::ACCENT);
-
-    let row_x = px + 24.0;
-    let row_w = pw - 48.0;
-    let compact = sh < 500.0;
-    let row_h = if compact { 32.0 } else { 34.0 };
-    let gap = if compact { 4.0 } else { 14.0 };
-    let mut y = py + if compact { 62.0 } else { 74.0 };
-    let mut changed = false;
-
-    if macroquad_toolkit::ui::toggle_row(
-        Rect::new(row_x, y, row_w, row_h),
-        &t.autosave,
-        &mut settings.autosave,
-    ) {
-        changed = true;
-    }
-    y += row_h + gap;
-    if macroquad_toolkit::ui::toggle_row(
-        Rect::new(row_x, y, row_w, row_h),
-        &t.fast_start,
-        &mut settings.default_fast_speed,
-    ) {
-        changed = true;
-    }
-    y += row_h + gap;
-    let tut_label = if settings.tutorial_seen {
-        &t.tutorial_replay
+    let title = if settings.save_failed {
+        format!("{} - {}", t.title, t.save_error)
     } else {
-        &t.tutorial_will_show
+        t.title.clone()
     };
-    if macroquad_toolkit::ui::button(row_x, y, row_w, row_h, tut_label) && settings.tutorial_seen {
-        settings.tutorial_seen = false;
-        changed = true;
-    }
 
-    if changed {
-        settings.save_failed = settings.save().is_err();
+    SettingsExtension {
+        general: vec![SettingsSection {
+            title,
+            choices: vec![
+                SettingsChoice {
+                    key: AUTOSAVE.to_owned(),
+                    label: t.autosave.clone(),
+                    options: vec![t.autosave_off.clone(), t.autosave_on.clone()],
+                    value: usize::from(settings.autosave),
+                    default: 1,
+                },
+                SettingsChoice {
+                    key: START_FAST.to_owned(),
+                    label: t.fast_start.clone(),
+                    options: vec![t.fast_start_normal.clone(), t.fast_start_fast.clone()],
+                    value: usize::from(settings.default_fast_speed),
+                    default: 0,
+                },
+                SettingsChoice {
+                    key: TUTORIAL_NEXT_RUN.to_owned(),
+                    label: t.tutorial_label.clone(),
+                    options: vec![t.tutorial_skip.clone(), t.tutorial_replay.clone()],
+                    value: usize::from(!settings.tutorial_seen),
+                    default: 1,
+                },
+            ],
+        }],
+        tabs: Vec::new(),
     }
-    if settings.save_failed {
-        draw_ui_text(&t.save_error, row_x, py + ph - 62.0, 14.0, dark::WARNING);
-    }
-
-    let close_w = 150.0;
-    if macroquad_toolkit::ui::button(
-        px + (pw - close_w) * 0.5,
-        py + ph - 46.0,
-        close_w,
-        34.0,
-        &t.close,
-    ) {
-        return SettingsAction::Close;
-    }
-    SettingsAction::None
 }

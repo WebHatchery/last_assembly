@@ -1,7 +1,7 @@
 //! Main menu state.
 
 use crate::data::strings::text;
-use crate::save::{SaveData, Settings};
+use crate::save::SaveData;
 use crate::state::StateTransition;
 use crate::ui;
 use macroquad::prelude::*;
@@ -12,8 +12,6 @@ pub struct MenuState {
     continue_clicked: bool,
     has_save: bool,
     title_texture: Option<Texture2D>,
-    show_settings: bool,
-    settings: Settings,
 }
 
 impl MenuState {
@@ -23,8 +21,6 @@ impl MenuState {
             continue_clicked: false,
             has_save: SaveData::exists(),
             title_texture: load_title_texture(),
-            show_settings: false,
-            settings: Settings::load(),
         }
     }
 
@@ -46,16 +42,6 @@ impl MenuState {
         self.has_save = SaveData::exists();
         draw_title_background(self.title_texture.as_ref());
         draw_title_scanlines();
-
-        if self.show_settings {
-            if ui::draw_settings_overlay(&mut self.settings) == ui::SettingsAction::Close
-                || macroquad_toolkit::menu::take_escape()
-            {
-                self.show_settings = false;
-                macroquad_toolkit::menu::return_to_settings();
-            }
-            return;
-        }
 
         let w = screen_width();
         let h = screen_height();
@@ -112,11 +98,6 @@ impl MenuState {
         ) {
             macroquad_toolkit::menu::quit_game();
         }
-    }
-
-    /// Show the game options sheet over the title.
-    pub fn open_options(&mut self) {
-        self.show_settings = true;
     }
 }
 

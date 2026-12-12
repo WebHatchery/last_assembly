@@ -91,10 +91,8 @@ local builds and agent-driven input; investigation items are not confirmed bugs.
   workforce, specialization, vault, pause, and results at 1920x1080. Check pan/pinch, picking,
   save failure, and overlay ownership in a local browser build.
 
-## Desktop resolution
+## Desktop resolution and Settings
 
-- [ ] **P2 - Verify and fix the actual 1920x1080 client area.** Check the default
-  window with a fresh profile and no size overrides. The reference is 1280x720. Check for a capture override before changing startup behavior.
-  Correct any mismatch while preserving saved choices and smaller viewports.
-  Repeat the hidden capture for `shared_settings` at 1920x1080, confirm the PNG
-  dimensions and check Settings, gameplay layout and pointer alignment.
+- [x] The native configuration requests 1920x1080, and the default hidden capture ran with no size overrides. This Windows host produced a 1904x1022 client framebuffer because window decorations consume space. I left the request unchanged rather than oversize the window or enable fullscreen by default.
+- [x] The title button opens the shared full-window page; the pause menu shows its toolkit Settings entry, and the in-game settings capture opens the same page. It includes Fullscreen, autosave, starting speed, and the next-run tutorial choice. Settings and gameplay fit at the default client capture size and at 1280x720.
+- [ ] Manual pointer-click alignment and applying/reverting Fullscreen remain unverified: the hidden capture does not inject clicks and deliberately stays windowed. A fresh profile was not used; captures read existing settings without changing them.

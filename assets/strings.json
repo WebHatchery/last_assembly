@@ -58,7 +58,6 @@
   },
 
   "pause": {
-    "options": "Gameplay",
     "save": "Save Game",
     "abandon": "Abandon Run (see report)"
   },
@@ -511,10 +510,14 @@
   "settings": {
     "title": "GAMEPLAY",
     "autosave": "Autosave",
-    "fast_start": "Start runs at 2x speed",
-    "tutorial_replay": "Replay tutorial on next new run",
-    "tutorial_will_show": "Tutorial will show on next new run",
-    "save_error": "Settings could not be saved",
-    "close": "Back to Settings"
+    "autosave_off": "Off",
+    "autosave_on": "On",
+    "fast_start": "Starting speed",
+    "fast_start_normal": "1x",
+    "fast_start_fast": "2x",
+    "tutorial_label": "Tutorial on next run",
+    "tutorial_skip": "Skip",
+    "tutorial_replay": "Replay",
+    "save_error": "Settings could not be saved"
   }
 }

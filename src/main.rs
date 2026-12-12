@@ -68,8 +68,8 @@ async fn main() {
     }
 }
 
-/// Shared settings page and Escape menu. Volume rows show even though the
-/// game has no audio yet, so every game offers the same page.
+/// Shared full-window settings page and Escape menu. Volume rows remain
+/// available even though the game has no audio yet.
 fn install_menu() {
     use macroquad_toolkit::menu::{self, PauseAction};
     let defaults = macroquad_toolkit::settings::GameSettings {
@@ -85,11 +85,9 @@ fn install_menu() {
     if capture::capture_requested("LAST_ASSEMBLY") {
         set_fullscreen(false);
     }
+    let settings = crate::save::Settings::load();
+    menu::set_settings_extension(crate::ui::settings_extension(&settings));
     let strings = data::strings::text();
-    menu::set_settings_page(PauseAction {
-        id: "options",
-        label: &strings.pause.options,
-    });
     menu::set_pause_actions(&[
         PauseAction {
             id: "save",

@@ -50,7 +50,9 @@ portrait gameplay is not the supported play orientation.
 - Drag the map to pan; pinch to zoom on touch. ZOOM +, ZOOM -, and RESET are
   always visible in the right rail.
 - 1X/2X: toggle simulation speed. PAUSE (or Esc): open the menu with Resume,
-  Settings, Game Options, Save Game, Abandon Run, Exit to Menu and Exit Game.
+  Settings, Save Game, Abandon Run, Exit to Menu and Exit Game. Settings fills
+  the window; General includes display, audio, autosave, starting speed and
+  whether to replay the tutorial on the next new run.
 - CANCEL: leave tower placement without spending resources. Right-click and
   Esc remain available as additional cancellation/pause shortcuts.
 

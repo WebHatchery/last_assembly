@@ -6,6 +6,7 @@ use crate::state::gameplay::{GameplayState, SalvageReport};
 use crate::state::menu::MenuState;
 use crate::state::results::ResultsState;
 use crate::state::{GameState, RunSummary, StateTransition};
+use crate::ui;
 
 pub struct Game {
     pub state: GameState,
@@ -242,8 +243,8 @@ impl Game {
                 let mut gameplay = GameplayState::new(&self.data);
                 gameplay.show_intro = false;
                 gameplay.coach.active = false;
-                gameplay.show_settings = true;
                 self.state = GameState::Gameplay(gameplay);
+                macroquad_toolkit::menu::open_settings();
             }
             // The coach only arms itself for players who have not seen the
             // tutorial, so force it on rather than depending on local settings.
@@ -291,20 +292,55 @@ impl Game {
     /// React to the shared Escape menu.
     pub fn handle_menu(&mut self, event: macroquad_toolkit::menu::MenuEvent) {
         use macroquad_toolkit::menu::MenuEvent;
-        match (event, &mut self.state) {
-            (MenuEvent::ExitToMenu, GameState::Gameplay(game)) => {
-                // Keep the run so Continue picks it up again.
-                game.retry_save();
-                self.transition(StateTransition::ToMenu);
+        match event {
+            MenuEvent::SettingsApplied(_) => self.apply_game_settings(),
+            event => match (event, &mut self.state) {
+                (MenuEvent::ExitToMenu, GameState::Gameplay(game)) => {
+                    // Keep the run so Continue picks it up again.
+                    game.retry_save();
+                    self.transition(StateTransition::ToMenu);
+                }
+                (MenuEvent::ExitToMenu, _) => self.transition(StateTransition::ToMenu),
+                (MenuEvent::Action("save"), GameState::Gameplay(game)) => game.retry_save(),
+                (MenuEvent::Action("abandon"), GameState::Gameplay(game)) => {
+                    game.end_campaign_requested = true;
+                }
+                _ => {}
+            },
+        }
+    }
+
+    fn apply_game_settings(&mut self) {
+        let mut settings = match &self.state {
+            GameState::Gameplay(game) => game.settings.clone(),
+            GameState::Menu(_) | GameState::Results(_) => crate::save::Settings::load(),
+        };
+
+        if let Some(value) = macroquad_toolkit::menu::settings_choice("autosave") {
+            settings.autosave = value == 1;
+        }
+        if let Some(value) = macroquad_toolkit::menu::settings_choice("start_fast") {
+            settings.default_fast_speed = value == 1;
+        }
+        if let Some(value) = macroquad_toolkit::menu::settings_choice("tutorial_next_run") {
+            settings.tutorial_seen = value == 0;
+        }
+
+        settings.save_failed = match settings.save() {
+            Ok(()) => false,
+            Err(error) => {
+                eprintln!("Could not save game settings: {error}");
+                true
             }
-            (MenuEvent::ExitToMenu, _) => self.transition(StateTransition::ToMenu),
-            (MenuEvent::Action("options"), GameState::Menu(menu)) => menu.open_options(),
-            (MenuEvent::Action("options"), GameState::Gameplay(game)) => game.show_settings = true,
-            (MenuEvent::Action("save"), GameState::Gameplay(game)) => game.retry_save(),
-            (MenuEvent::Action("abandon"), GameState::Gameplay(game)) => {
-                game.end_campaign_requested = true;
-            }
-            _ => {}
+        };
+        macroquad_toolkit::menu::set_settings_extension(ui::settings_extension(&settings));
+
+        if let GameState::Gameplay(game) = &mut self.state {
+            game.autosave_enabled = settings.autosave;
+            game.settings = settings.clone();
+        }
+        if settings.save_failed {
+            macroquad_toolkit::menu::open_settings();
         }
     }
 

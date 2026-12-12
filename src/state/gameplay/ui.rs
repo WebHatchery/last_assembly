@@ -140,7 +140,6 @@ impl GameplayState {
         }
         if self.show_intro
             || self.show_workforce
-            || self.show_settings
             || self.salvage_report.is_some()
             || self.pending_depth_directive.is_some()
             || self.hud_detail.is_some()

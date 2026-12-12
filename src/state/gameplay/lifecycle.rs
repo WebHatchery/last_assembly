@@ -168,7 +168,6 @@ impl GameplayState {
                 active: coach_active,
                 step: 0,
             },
-            show_settings: false,
             settings,
             // Fresh runs open on the premise card; continuing a save skips it.
             show_intro: true,
