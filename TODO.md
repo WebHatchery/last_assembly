@@ -1,5 +1,51 @@
 # Last Assembly TODO
 
+## UI Simplification
+
+Use Carriage Run’s Routes screen as a composition reference. Give the current
+choice room, show one selection in depth and leave the artwork exposed.
+On dense views aim to cut roughly half the default facts and seven in ten
+ornaments. Make lighter cuts on sparse views. Preserve the art, palette,
+type, atmosphere, focus cues, danger signals and control sizes.
+
+These are design findings from source and selected snapshots in
+`docs/verification/`. Treat fit and input risks as checks pending live
+reproduction. For each task compare before and after at desktop and minimum
+size, including the embedded browser canvas. Try long translated labels and
+enlarged text. Verify selection, disclosure, dismissal and recovery by touch
+without hover. Reflow before shrinking anything. Leave options alone.
+
+### P1
+
+- [ ] **Wave and beacon** (`src/state/gameplay/render_hud.rs`, `src/state/gameplay/render_hud/beacon_panel.rs`, `src/state/gameplay/ui_advice/alerts.rs`, `src/state/gameplay/render_map.rs`).
+  Resource rates, beacon detail and alerts crowd the lit route. Collapse stable
+  rates and remove individual stat surrounds. Keep wave timing, core condition,
+  power deficit and urgent breaks on one edge. Check corruption and beacon
+  activation at 640×360.
+
+- [ ] **Build and tower** (`src/ui/build_panel.rs`, `src/state/gameplay/render_panels/context_slot.rs`, `src/state/gameplay/render_panels/context_tower.rs`, `src/state/gameplay/ui/placement.rs`).
+  Replace the wide repeated context plates with one selection by a free edge.
+  Defer upgrades until placed. Keep scrap, power, range, valid socket and cancel
+  clear of the path. Check blocked slots and research locks.
+
+### P2
+
+- [ ] **Deep factory and workforce** (`src/state/gameplay/render_map/circuit_board.rs`, `src/state/gameplay/render_panels/context_factory.rs`, `src/state/gameplay/render_panels/context_building.rs`, `src/state/gameplay/render_panels.rs`).
+  Strip nested production frames and defer unrelated recipes. Pair selected
+  circuit with staffing, input shortage and output change. Verify unpowered and
+  specialized rooms.
+
+- [ ] **Coach, pause and results** (`src/state/gameplay/ui/overlays.rs`, `src/state/results.rs`).
+  Remove duplicate awakening banners and collapse run statistics behind the cause
+  of loss. Keep a single tutorial target, resume or return in the active layer.
+  Check pause mid-lesson and final wave.
+
+### P3
+
+- [ ] **Title** (`src/state/menu.rs`).
+  Leave the industrial background open. Remove secondary framing and defer premise
+  text beyond entry. Check start and continue.
+
 Reviewed 2026-11-16 against the current source and project plans. Agent-only work,
 ordered by priority: P1 fixes/reliability, then P2 improvements. Verification uses
 local builds and agent-driven input; investigation items are not confirmed bugs.
