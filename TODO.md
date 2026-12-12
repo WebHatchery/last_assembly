@@ -46,6 +46,8 @@ without hover. Reflow before shrinking anything. Leave options alone.
   Leave the industrial background open. Remove secondary framing and defer premise
   text beyond entry. Check start and continue.
 
+## Other project tasks
+
 Reviewed 2026-11-16 against the current source and project plans. Agent-only work,
 ordered by priority: P1 fixes/reliability, then P2 improvements. Verification uses
 local builds and agent-driven input; investigation items are not confirmed bugs.
