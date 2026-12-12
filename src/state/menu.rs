@@ -52,6 +52,7 @@ impl MenuState {
                 || macroquad_toolkit::menu::take_escape()
             {
                 self.show_settings = false;
+                macroquad_toolkit::menu::return_to_settings();
             }
             return;
         }
@@ -62,7 +63,7 @@ impl MenuState {
         let btn_h = 56.0;
         let gap = 11.0;
         let panel_w = (w * 0.34).clamp(300.0, 430.0);
-        let content_h = btn_h * 5.0 + gap * 4.0;
+        let content_h = btn_h * 4.0 + gap * 3.0;
         let panel_y = (h * 0.52).clamp(24.0, (h - content_h - 24.0).max(24.0));
 
         let t = &text().menu;
@@ -104,16 +105,6 @@ impl MenuState {
 
         if draw_title_button(
             Rect::new(panel_x, panel_y + (btn_h + gap) * 3.0, panel_w, btn_h),
-            &t.options_label,
-            &t.options_detail,
-            true,
-            false,
-        ) {
-            self.open_options();
-        }
-
-        if draw_title_button(
-            Rect::new(panel_x, panel_y + (btn_h + gap) * 4.0, panel_w, btn_h),
             &t.exit_label,
             &t.exit_detail,
             true,

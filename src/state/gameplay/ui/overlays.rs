@@ -224,7 +224,7 @@ impl GameplayState {
     }
 
     /// Game options sheet (autosave, starting speed, tutorial), opened from
-    /// the shared menu's Game Options entry.
+    /// the Gameplay tab in Settings.
     pub fn draw_options(&mut self) {
         if ui::draw_settings_overlay(&mut self.settings) == ui::SettingsAction::Close {
             self.close_options();
@@ -234,6 +234,7 @@ impl GameplayState {
     /// Close the options sheet and apply what changed to this run.
     pub(crate) fn close_options(&mut self) {
         self.show_settings = false;
+        macroquad_toolkit::menu::return_to_settings();
         self.autosave_enabled = self.settings.autosave;
     }
 

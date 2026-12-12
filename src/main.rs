@@ -86,10 +86,10 @@ fn install_menu() {
         set_fullscreen(false);
     }
     let strings = data::strings::text();
-    menu::set_menu_actions(&[PauseAction {
+    menu::set_settings_page(PauseAction {
         id: "options",
         label: &strings.pause.options,
-    }]);
+    });
     menu::set_pause_actions(&[
         PauseAction {
             id: "save",

@@ -88,8 +88,6 @@ pub struct MenuStrings {
     pub new_detail: String,
     pub settings_label: String,
     pub settings_detail: String,
-    pub options_label: String,
-    pub options_detail: String,
     pub exit_label: String,
     pub exit_detail: String,
 }

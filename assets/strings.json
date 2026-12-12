@@ -7,9 +7,7 @@
     "new_label": "NEW CAMPAIGN",
     "new_detail": "Go back in. Start waking it, section by section.",
     "settings_label": "SETTINGS",
-    "settings_detail": "Volume and display",
-    "options_label": "OPTIONS",
-    "options_detail": "Autosave, starting speed, and tutorial",
+    "settings_detail": "Sound, display and gameplay",
     "exit_label": "EXIT GAME",
     "exit_detail": "Power down the console and quit"
   },
@@ -60,7 +58,7 @@
   },
 
   "pause": {
-    "options": "Game Options",
+    "options": "Gameplay",
     "save": "Save Game",
     "abandon": "Abandon Run (see report)"
   },
@@ -511,12 +509,12 @@
   },
 
   "settings": {
-    "title": "OPTIONS",
+    "title": "GAMEPLAY",
     "autosave": "Autosave",
     "fast_start": "Start runs at 2x speed",
     "tutorial_replay": "Replay tutorial on next new run",
     "tutorial_will_show": "Tutorial will show on next new run",
     "save_error": "Settings could not be saved",
-    "close": "Close"
+    "close": "Back to Settings"
   }
 }
